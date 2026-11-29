@@ -1,0 +1,262 @@
+<html>
+
+<head>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@1"></script>
+    <link rel="stylesheet" type="text/css" href="./index.css">
+    <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+    <script
+ type="module"
+ src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.esm.js"
+></script>
+<script
+ nomodule
+ src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js"
+></script>
+    </head>
+
+<body>
+    <div class='container .bg-primary.bg-gradient'>
+        <div class='section'>
+            <h1>MTG Card List</h1>
+        </div>
+        
+        <div class='section'>
+            <a href="Deck.html">View Decks</a>
+        </div>
+        <select id="card-extension" onchange="OnExtensionChange(this.value)">
+            <option value="All" class="extension-option">All extensions</option>
+        </select></br></br>
+        <select id="card-types" onchange="OnTypeChange(this.value)">
+            <option value="All" class="types-option">All types</option>
+        </select></br></br>
+        <div id="search-container">
+            <ion-icon name="search-outline"></ion-icon>
+            <input type="search" id="search-bar" placeholder="Search cards..." />
+        </div></br>
+
+        <div id="cards-Img"></div>
+    <script>
+        const supabaseUrl = 'https://pbcwezconzfloeayyqik.supabase.co'
+        const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBiY3dlemNvbnpmbG9lYXl5cWlrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3MTA2Njk5ODksImV4cCI6MjAyNjI0NTk4OX0.TQ19NMgYfP9NKBrMbCUyGnrxVDnmpI9Ni8kZ5VGoPhI'
+        var supabase = supabase.createClient(supabaseUrl, supabaseKey);
+        const imageContainer = document.getElementById("cards-Img");
+        const extSelect = document.getElementById("card-extension")
+        const typeSelect = document.getElementById("card-types")
+        const nameStringSearchBar = document.getElementById("search-bar")
+        const ext = []
+        const types = []
+        var baseOrderCards = [];
+        var seableCards = [];
+        var hiddenCards = [];
+        var defaultDisplay;
+        imageContainer.innerHTML = "";
+        getCardsFromDatabase();
+        const searchInput = document.getElementById("search-bar");
+        searchInput.addEventListener('input', OnSearchChange);
+
+        function OnExtensionChange(){
+            ChangeSeables(nameStringSearchBar.value)
+        }
+
+        function OnTypeChange(){
+            ChangeSeables(nameStringSearchBar.value)
+        }
+
+        function OnSearchChange(event) {
+            // This function will be called whenever the input value changes
+            console.log("Input value changed:", event.target.value);
+            // Add your logic here
+            ChangeSeables(nameStringSearchBar.value)
+        }
+
+        function ChangeSeables(nameStringToCheck){
+            nameStringToCheck.toLowerCase()
+            if(extSelect.value == "All"){
+                // If a card type is not selected
+                if(typeSelect.value == "All"){
+                    for (let index = 0; index < seableCards.length; index++) {
+                        if(!seableCards[index].Name.toLowerCase().includes(nameStringToCheck)){
+                            hiddenCards.push(seableCards[index]);
+                            seableCards.splice(index,1)
+                            index--;
+                        }
+                    }
+
+                    for (let index = 0; index < hiddenCards.length; index++) {
+                        if(hiddenCards[index].Name.toLowerCase().includes(nameStringToCheck)){
+                            seableCards.push(hiddenCards[index]);
+                            hiddenCards.splice(index,1)
+                            index--;
+                        }
+                        
+                    }
+                }
+                // If a card type IS SELECTED
+                else{
+                    for (let index = 0; index < seableCards.length; index++) {
+                        if(!seableCards[index].Name.toLowerCase().includes(nameStringToCheck) || seableCards[index].Type != typeSelect.value){
+                            hiddenCards.push(seableCards[index]);
+                            seableCards.splice(index,1)
+                            index--;
+                        }
+                    }
+
+                    for (let index = 0; index < hiddenCards.length; index++) {
+                        if(hiddenCards[index].Name.toLowerCase().includes(nameStringToCheck) && hiddenCards[index].Type == typeSelect.value){
+                            seableCards.push(hiddenCards[index]);
+                            hiddenCards.splice(index,1)
+                            index--;
+                        }
+                        
+                    }
+                }
+                
+            }
+            //If an extension is selected
+            else {
+                // If a card type is not selected
+                if(typeSelect.value == "All"){
+                    for (let index = 0; index < seableCards.length; index++) {
+                        if(!seableCards[index].Name.toLowerCase().includes(nameStringToCheck) || seableCards[index].Extension != extSelect.value){
+                            hiddenCards.push(seableCards[index]);
+                            seableCards.splice(index,1)
+                            index--;
+                        }
+                    }
+
+                    for (let index = 0; index < hiddenCards.length; index++) {
+                        if(hiddenCards[index].Name.toLowerCase().includes(nameStringToCheck) && hiddenCards[index].Extension == extSelect.value){
+                            seableCards.push(hiddenCards[index]);
+                            hiddenCards.splice(index,1)
+                            index--;
+                        }
+                        
+                    }
+                }
+                // If a card type IS SELECTED
+                else{
+                    for (let index = 0; index < seableCards.length; index++) {
+                        if(!seableCards[index].Name.toLowerCase().includes(nameStringToCheck) || seableCards[index].Extension != extSelect.value || seableCards[index].Type != typeSelect.value){
+                            hiddenCards.push(seableCards[index]);
+                            seableCards.splice(index,1)
+                            index--;
+                        }
+                    }
+
+                    for (let index = 0; index < hiddenCards.length; index++) {
+                        if(hiddenCards[index].Name.toLowerCase().includes(nameStringToCheck) && hiddenCards[index].Extension == extSelect.value && hiddenCards[index].Type == typeSelect.value){
+                            seableCards.push(hiddenCards[index]);
+                            hiddenCards.splice(index,1)
+                            index--;
+                        }
+                        
+                    }
+                }
+                
+            }
+            UpdateVisuals();
+        }
+
+        function UpdateVisuals(){
+            hiddenCards.forEach(HCard => {
+                var divs = document.getElementsByClassName(HCard.Name.replace(/ /g, "_"))
+                for (let index = 0; index < divs.length; index++) {
+                    if(divs[index].classList.contains(HCard.Extension.replace(/ /g, "_"))){
+                        divs[index].style.display = "none"
+                    }
+                    
+                }
+            });
+            seableCards.forEach(SCard => {
+                var divs = document.getElementsByClassName(SCard.Name.replace(/ /g, "_"))
+                for (let index = 0; index < divs.length; index++) {
+                    if(divs[index].classList.contains(SCard.Extension.replace(/ /g, "_"))){
+                        divs[index].style.display = ""
+                    }
+                }
+            });
+        }
+
+        async function getCardsFromDatabase(){
+                try {
+                imageContainer.innerHTML = "";
+                const { data, error } = await supabase
+                    .from('Cards')
+                    .select()
+                    .order('Extension', {ascending: true})
+                    .order('Collector_ID', { ascending: true })
+                    for (let card of data){
+                        let exist = false
+                        let existItem;
+                        var ownInOtherLanguage = document.getElementsByClassName(card.Name.replace(/ /g, "_"))
+
+                        if(!ext.includes(card.Extension)){ext.push(card.Extension)}
+                        if(!types.includes(card.Type)){types.push(card.Type)}
+                        if(ownInOtherLanguage.length > 0){
+                            
+                            for (let owned of ownInOtherLanguage){
+                                if(owned.firstChild.src == decodeURIComponent(card.Card_Img)){
+                                    exist = true;
+                                    existItem = owned;
+                                }
+                                
+                            };
+
+                            if(exist){
+                                existItem.lastChild.innerHTML += " "+ card.Amount + " (" + card.Language +")"
+                            }
+                        }
+                        if(!exist){
+                            baseOrderCards.push(card);
+                            seableCards.push(card);
+                            const imgContainer = document.createElement("figure");
+                            const img = document.createElement("img");
+                            const label = document.createElement("figcaption");
+
+                            imgContainer.classList.add("figure")
+                            imgContainer.classList.add(card.Name.replace(/ /g, "_"))
+                            imgContainer.classList.add(card.Extension.replace(/ /g, "_"))
+                            img.classList.add("figure-img")
+                            label.classList.add("figure-caption")
+
+                            img.src = decodeURIComponent(card.Card_Img);
+                            img.style.width = "200px"; // Adjust width as needed
+                            img.style.height = "auto"; // Maintain aspect ratio
+                            imgContainer.appendChild(img);
+
+                            label.textContent = "Amount: " + card.Amount + " (" + card.Language + ")";
+                            label.className = "number-label";
+                            imgContainer.appendChild(label);
+
+                            imageContainer.appendChild(imgContainer);
+                        }
+                        
+                        
+                        
+                    };
+                    ext.sort()
+                    types.sort()
+                    ext.forEach(e => {
+                            const newOption = document.createElement("option");
+                            newOption.text = e // Set the text of the option
+                            newOption.value = e;
+                            newOption.classList.add('extension-option')
+                            extSelect.appendChild(newOption);
+                        });
+
+                    types.forEach(t => {
+                            const newOption = document.createElement("option");
+                            newOption.text = t // Set the text of the option
+                            newOption.value = t;
+                            newOption.classList.add('type-option')
+                            typeSelect.appendChild(newOption);
+                    });
+                } catch (error) {
+                    console.error('Error getting cards:', error.message);
+                }
+            }
+    </script>
+</body>
+</html>

@@ -1,0 +1,12 @@
+event_inherited();
+name = "slime";
+linked = noone;
+level = 1;
+image_speed = .1;
+spd = .5;
+expr_worth = 1;
+state = scr_enemy_idle_state;
+alarm[0] = room_speed*irandom_range(2, 5);
+sight = 64;
+xaxis = 0;
+yaxis = 0;

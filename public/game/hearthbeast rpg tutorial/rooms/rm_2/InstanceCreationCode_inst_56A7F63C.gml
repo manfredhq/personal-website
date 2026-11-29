@@ -1,0 +1,10 @@
+linked = inst_1A786401;
+new_room = rm_3;
+new_x = 80;
+new_y = 650;
+dialog = noone;
+yoffset = -30;
+xoffset = -40;
+text[0] = "You should find a lever";
+lastx = 1182;
+lasty = 638;

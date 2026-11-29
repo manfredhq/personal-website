@@ -1,0 +1,16 @@
+event_inherited();
+name = "frost mage";
+type = "ranged";
+linked = noone;
+damage = 4;
+level = 6;
+hp = 6;
+image_speed = .1;
+spd = .4;
+expr_worth = 5;
+state = scr_enemy_idle_state;
+alarm[0] = room_speed*irandom_range(2, 5);
+sight = 180;
+xaxis = 0;
+yaxis = 0;
+projectile = obj_projectile_frost;

@@ -1,0 +1,18 @@
+node_modules/
+.env
+.DS_Store
+npm-debug.log
+*.log
+
+# Fichiers non nécessaires au site
+index.php
+.htaccess
+little-rpg.exe
+
+# Dossiers de projets séparés
+disc_bot/
+Godot3.1.2/
+iot/
+left splitted/
+right splitted/
+font/

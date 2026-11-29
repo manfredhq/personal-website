@@ -1,0 +1,1 @@
+mob_link = mob_4;

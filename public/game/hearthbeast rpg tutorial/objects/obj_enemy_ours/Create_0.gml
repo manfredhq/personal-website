@@ -1,0 +1,13 @@
+event_inherited();
+linked = noone;
+name = "ours";
+level = 4;
+hp = 15;
+image_speed = .1;
+spd = .6;
+expr_worth = 4;
+state = scr_enemy_idle_state;
+alarm[0] = room_speed*irandom_range(2, 5);
+sight = 64;
+xaxis = 0;
+yaxis = 0;

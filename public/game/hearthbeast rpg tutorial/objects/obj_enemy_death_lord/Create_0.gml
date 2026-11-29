@@ -1,0 +1,14 @@
+event_inherited();
+name = "death lord";
+linked = noone;
+hp = 25;
+att = 6;
+level = 10;
+image_speed = .1;
+spd = .5;
+expr_worth = 8;
+state = scr_enemy_idle_state;
+alarm[0] = room_speed*irandom_range(2, 5);
+sight = 128;
+xaxis = 0;
+yaxis = 0;

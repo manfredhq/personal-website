@@ -1,0 +1,16 @@
+{
+  "name": "personal-website",
+  "version": "1.0.0",
+  "description": "Hugo QUITTON - Personal Website",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "build": "echo 'Static site - no build step required'"
+  },
+  "author": "Hugo QUITTON",
+  "license": "ISC",
+  "dependencies": {
+    "express": "^4.21.0"
+  }
+}

@@ -1,0 +1,507 @@
+<html>
+
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@1"></script>
+    <link rel="stylesheet" type="text/css" href="./index.css">
+    <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+</head>
+
+<body class="custom-body">
+    <div class='container'>
+        <div class='section'>
+            <h1>MTG Card List</h1>
+        </div>
+        <div class='section'>
+            <a href="View.html">View the cards</a>
+        </div>
+        <div>
+            <form autocomplete="off" id='add-card'>
+                <h3>Add card</h3>
+                <div class="autocomplete" style="width:300px;">
+                    <label>Card name</label><input name='card-name' id="card-name"/> 
+                </div></br>
+                
+                <label>Card amount</label><input name='card-amount' id="card-amount"/></br>
+                <label>Card extension</label>
+                <select id="card-extension">
+
+                </select></br>
+                <label>Card language</label>
+                <select id="card-language">
+                    <option value="en">English</option>
+                    <option value="fr">French</option>
+                    <option value="jp">Japanese</option>
+                    <option value="de">German</option>
+                </select></br>
+                <label>Card deck</label>
+                <select id="card-deck" name='card-deck'>
+                    <option value="none">Not in deck</option>
+                </select></br>
+            </form>    
+            <button id="add-card-button">Add card</button>
+            <button id="update-button">Update Collector ID</button>
+        </div>
+
+        <div id="cardContainer"></div>
+        
+        <script>
+            const supabaseUrl = 'https://pbcwezconzfloeayyqik.supabase.co'
+            const supabaseKey = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBiY3dlemNvbnpmbG9lYXl5cWlrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3MTA2Njk5ODksImV4cCI6MjAyNjI0NTk4OX0.TQ19NMgYfP9NKBrMbCUyGnrxVDnmpI9Ni8kZ5VGoPhI'
+            var supabase = supabase.createClient(supabaseUrl, supabaseKey);
+            document.addEventListener('DOMContentLoaded', () => {
+                
+                var addCardForm = document.querySelector('#add-card-button')
+                addCardForm.addEventListener('click', () => {
+                    addCardToDatabase()
+                })
+                var updateB = document.querySelector('#update-button')
+                updateB.addEventListener('click', () => {
+                    updateCollectorIDs()
+                })
+                GetDecks();
+            });
+
+            const cardNameInput = document.getElementById('card-name');
+            const cardAmount = document.getElementById('card-amount');
+            const cardExtensionSelect = document.getElementById('card-extension');
+            const cardLanguage = document.getElementById('card-language');
+            const cardDeckOptions = document.getElementById('card-deck');
+            var cardImgLink = '';
+            var OID = '';
+            cardAmount.value = '1';
+            var collectorid = '';
+            var extension = '';
+            var cardType = '';
+            let timerId; // Variable to hold the timer ID
+
+            async function GetDecks(){
+                const {data, error} = await supabase
+                .from('Decks')
+                .select('*')
+                //Add the options
+                data.forEach(deck => {
+                            const newOption = document.createElement("option");
+                            newOption.text = deck.DeckName; // Set the text of the option
+                            newOption.value = deck.id;
+                            newOption.classList.add('deck-option')
+                            cardDeckOptions.appendChild(newOption);
+                        });
+            }
+            function searchCards(searchTerm) {
+                if (searchTerm.trim() !== '' && searchTerm.length > 3) {
+                const apiUrl = `https://api.scryfall.com/cards/autocomplete?q=${searchTerm}`;
+                fetch(apiUrl)
+                    .then(response => {
+                    if (!response.ok) {
+                        throw new Error('Network response was not ok');
+                    }
+                    return response.json();
+                    })
+                    .then(data => {
+                    autocomplete(cardNameInput,data.data)
+                    })
+                    .catch(error => {
+                    console.error('There was a problem with the fetch operation:', error);
+                    });
+                }
+            }
+
+            cardNameInput.addEventListener('input', function(event) {
+                const searchTerm = event.target.value.trim();
+                
+                if(searchTerm.length <= 2) return;
+                clearTimeout(timerId);
+                timerId = setTimeout(() => {
+                    searchCards(searchTerm);
+                }, 100);
+            });
+            function autocomplete(inp, arr) {
+    /*the autocomplete function takes two arguments,
+    the text field element and an array of possible autocompleted values:*/
+    var currentFocus;
+    /*execute a function when someone writes in the text field:*/
+    inp.addEventListener("input", function(e) {
+        var a, b, i, val = this.value;
+        /*close any already open lists of autocompleted values*/
+        closeAllLists();
+        if (!val) { return false;}
+        currentFocus = -1;
+        /*create a DIV element that will contain the items (values):*/
+        a = document.createElement("DIV");
+        a.setAttribute("id", this.id + "autocomplete-list");
+        a.setAttribute("class", "autocomplete-items");
+        /*append the DIV element as a child of the autocomplete container:*/
+        this.parentNode.appendChild(a);
+        /*for each item in the array...*/
+        for (i = 0; i < arr.length; i++) {
+          /*check if the item starts with the same letters as the text field value:*/
+          if (arr[i].substr(0, val.length).toUpperCase() == val.toUpperCase()) {
+            /*create a DIV element for each matching element:*/
+            b = document.createElement("DIV");
+            /*make the matching letters bold:*/
+            b.innerHTML = "<strong>" + arr[i].substr(0, val.length) + "</strong>";
+            b.innerHTML += arr[i].substr(val.length);
+            /*insert a input field that will hold the current array item's value:*/
+            b.innerHTML += "<input type='hidden' value='" + escape(arr[i]) + "'>";
+            /*execute a function when someone clicks on the item value (DIV element):*/
+                b.addEventListener("click", function(e) {
+                /*insert the value for the autocomplete text field:*/
+                inp.value = unescape(this.getElementsByTagName("input")[0].value);
+                /*close the list of autocompleted values,
+                (or any other open lists of autocompleted values:*/
+                closeAllLists();
+                clearTimeout(timerId);
+                timerId = setTimeout(() => {
+                    GetCardData(inp.value);
+                }, 100);
+            });
+            a.appendChild(b);
+          }
+        }
+    });
+    /*execute a function presses a key on the keyboard:*/
+    inp.addEventListener("keydown", function(e) {
+        var x = document.getElementById(this.id + "autocomplete-list");
+        if (x) x = x.getElementsByTagName("div");
+        if (e.keyCode == 40) {
+          /*If the arrow DOWN key is pressed,
+          increase the currentFocus variable:*/
+          currentFocus++;
+          /*and and make the current item more visible:*/
+          addActive(x);
+        } else if (e.keyCode == 38) { //up
+          /*If the arrow UP key is pressed,
+          decrease the currentFocus variable:*/
+          currentFocus--;
+          /*and and make the current item more visible:*/
+          addActive(x);
+        } else if (e.keyCode == 13) {
+          /*If the ENTER key is pressed, prevent the form from being submitted,*/
+          e.preventDefault();
+          if (currentFocus > -1) {
+            /*and simulate a click on the "active" item:*/
+            if (x) x[currentFocus].click();
+          }
+        }
+    });
+    function addActive(x) {
+      /*a function to classify an item as "active":*/
+      if (!x) return false;
+      /*start by removing the "active" class on all items:*/
+      removeActive(x);
+      if (currentFocus >= x.length) currentFocus = 0;
+      if (currentFocus < 0) currentFocus = (x.length - 1);
+      /*add class "autocomplete-active":*/
+      x[currentFocus].classList.add("autocomplete-active");
+    }
+    function removeActive(x) {
+      /*a function to remove the "active" class from all autocomplete items:*/
+      for (var i = 0; i < x.length; i++) {
+        x[i].classList.remove("autocomplete-active");
+      }
+    }
+    function closeAllLists(elmnt) {
+      /*close all autocomplete lists in the document,
+      except the one passed as an argument:*/
+      var x = document.getElementsByClassName("autocomplete-items");
+      for (var i = 0; i < x.length; i++) {
+        if (elmnt != x[i] && elmnt != inp) {
+        x[i].parentNode.removeChild(x[i]);
+      }
+    }
+  }
+  /*execute a function when someone clicks in the document:*/
+  document.addEventListener("click", function (e) {
+      closeAllLists(e.target);
+  });
+  }
+
+            function GetCardData(cardName) {
+                const apiUrl = `https://api.scryfall.com/cards/named?fuzzy=${encodeURIComponent(cardName)}`;
+                fetch(apiUrl)
+                    .then(response => {
+                        if (!response.ok) {
+                            throw new Error('Network response was not ok');
+                        }
+                        return response.json();
+                    })
+                    .then(data => {
+                        clearTimeout(timerId);
+                        timerId = setTimeout(() => {
+                            GetCardPritings(data.oracle_id);
+                        }, 100);
+                    })
+                    .catch(error => {
+                        console.error('Error fetching card data:', error);
+                    });
+            }
+
+            function GetCardPritings(oracleId) {
+                const apiUrl = `https://api.scryfall.com/cards/search?order=released&q=oracleid%3A${encodeURIComponent(oracleId)}&unique=prints`;
+                
+                fetch(apiUrl)
+                    .then(response => {
+                        if (!response.ok) {
+                            throw new Error('Network response was not ok');
+                        }
+                        return response.json();
+                    })
+                    .then(data => {
+                        OID = oracleId;
+                        cardExtensionSelect.innerHTML = '';
+                        data.data.forEach(set => {
+                            const newOption = document.createElement("option");
+                            newOption.text = set.set_name + " (" + set.collector_number+")"; // Set the text of the option
+                            newOption.value = set.set_name.toLowerCase().replace(/\s+/g, "_") + "$" +set.collector_number;
+                            newOption.classList.add('extension-option')
+                            cardExtensionSelect.appendChild(newOption);
+                        });
+                    })
+                    .catch(error => {
+                        console.error('Error fetching card data:', error);
+                        callback(null);
+                    });
+            }
+        
+            async function GetSelectedPrinting(oracleId, setName,collectorNumber){
+                const apiUrl = `https://api.scryfall.com/cards/search?order=released&q=oracleid%3A${encodeURIComponent(oracleId)}&unique=prints`;
+                
+                fetch(apiUrl)
+                    .then(response => {
+                        if (!response.ok) {
+                            throw new Error('Network response was not ok');
+                        }
+                        return response.json();
+                    })
+                    .then(data => {
+                        data.data.forEach(cp => {
+                            if(cp.set_name.toLowerCase().replace(/\s+/g, "_") == setName && cp.collector_number == collectorNumber){
+                                if(cp.image_uris == null){
+                                    console.log(cp)
+                                    cardImgLink = cp.card_faces[0].image_uris.normal
+                                    cardType = cp.card_faces[0].type_line;
+                                }
+                                else {
+                                    cardImgLink = cp.image_uris.normal;
+                                    cardType = cp.type_line;
+                                }
+                                collectorid = cp.collector_number;
+                                extension = cp.set_name;
+                            }
+                        });
+                        CheckIfCardAlreadyOwned();
+                    })
+                    .catch(error => {
+                        console.error('Error fetching card data:', error);
+                        callback(null);
+                    });
+            }
+
+            async function addCardToDatabase() {
+            try {
+                let cardSelectedPrintingInfo = cardExtensionSelect.value.split("$")
+                await GetSelectedPrinting(OID,cardSelectedPrintingInfo[0],cardSelectedPrintingInfo[1])
+            } catch (error) {
+                console.error('Error adding card:', error.message);
+            }
+        }
+
+        async function CheckIfCardAlreadyOwned(){
+            try {
+                let CA = cardAmount.value
+                let name = cardNameInput.value
+                let Langue = cardLanguage.value
+                let index = cardType.indexOf("—");
+                let truncatedType = cardType;
+                if(index != -1){
+                    truncatedType = cardType.substring(0, index);
+                }
+                if (truncatedType.includes("Legendary ")) {
+                    truncatedType = truncatedType.replace("Legendary ", "");
+                }
+                var card = {Name: name,Amount: parseInt(CA),Language: Langue, Card_Img: encodeURIComponent(cardImgLink), Collector_ID: parseInt(collectorid), Extension: extension, Type: truncatedType.trim()}
+                const {data, error} = await supabase
+                .from('Cards')
+                .select('*')
+                .eq('Card_Img',encodeURIComponent(cardImgLink))
+                .eq('Language',Langue)
+                if(data.length > 0){
+                    if(cardDeckOptions.value != 'none'){
+                        ChangeCardAmount(card,data[0].id, data[0].Amount + card.Amount)
+                        GetCard(card)
+                    }
+                    else
+                    {
+                        ChangeCardAmount(card,data[0].id, data[0].Amount + card.Amount)
+                    }
+                }
+                else{
+                    InsertCard(card);
+                }
+            } catch (error) {
+            }  
+        }
+
+        async function InsertCard(card){
+            try {
+                card.Collector_ID = collectorid.replace(/\D/g, '')
+                const { data, error } = await supabase
+                    .from('Cards')
+                    .insert([card])
+                
+                    if(cardDeckOptions.value != 'none'){
+                        GetCard(card);
+                    }
+                    else{clearInputs()}
+                
+            } catch (error) {
+                console.error('Error adding card:', error.message);
+            }
+        }
+
+        async function GetCard(card){
+            try {
+                const { data, error } = await supabase
+                    .from('Cards')
+                    .select()
+                    .eq('Collector_ID', card.Collector_ID)
+                    .eq('Extension', card.Extension)
+                
+                    console.log(data)
+                    AddCardToDeck(card,data);
+                
+            } catch (error) {
+                console.error('Error adding card:', error.message);
+            }
+        }
+
+        async function AddCardToDeck(card, cardData){
+            try {
+                console.log(cardData)
+                var cardToDeck = {DeckID: parseInt(cardDeckOptions.value),CardID: parseInt(cardData[0].id), Amount: parseInt(cardAmount.value)}
+                const { data, error } = await supabase
+                    .from('CardToDeckLink')
+                    .insert([cardToDeck])
+                    
+                    clearInputs()
+                
+            } catch (error) {
+                console.error('Error adding card:', error.message);
+            }
+        }
+
+        async function ChangeCardAmount(card, cardId, newAmount){
+            try {
+                const {data, error} = await supabase
+                .from('Cards')
+                .update({Amount: parseInt(newAmount), Collector_ID: parseInt(collectorid), Extension: extension})
+                .eq('id', cardId)
+                clearInputs()
+            } catch (error) {
+                console.error('Error updatin card amount')
+            }
+        }
+
+        function clearInputs(){
+            cardAmount.value = '1'
+            cardNameInput.value =''
+            cardImgLink = '';
+            OID = '';
+            var options = document.getElementsByClassName('extension-option')
+            for (var i = 0; i < options.length; i++) {
+                options[i].parentNode.removeChild(options[i]);
+                i--;
+            }
+        }
+        
+        
+        //Shitty functions (and poorly named) to massively update various information
+        async function updateCollectorIDs(){
+                try {
+                    const { data, error } = await supabase
+                    .from('Cards')
+                    .select('*')
+                    .limit(1000)
+                    data.forEach(card => {
+                        updateColID1(card);
+                    });
+                } catch (error) {
+                    console.error('Error updating cards:', error.message);
+                }
+            }
+
+        function updateColID1(card){
+                const apiUrl = `https://api.scryfall.com/cards/named?fuzzy=${encodeURIComponent(card.Name)}`;
+                fetch(apiUrl)
+                    .then(response => {
+                        if (!response.ok) {
+                            throw new Error('Network response was not ok');
+                        }
+                        return response.json();
+                    })
+                    .then(data => {
+                            updateColID2(data,card)
+                    })
+                    .catch(error => {
+                        console.error('Error fetching card data:', error);
+                    });
+                
+            }
+
+        async function updateColID2(data, card){
+            const apiUrl = `https://api.scryfall.com/cards/search?order=released&q=oracleid%3A${encodeURIComponent(data.oracle_id)}&unique=prints`;
+                fetch(apiUrl)
+                    .then(response => {
+                        if (!response.ok) {
+                            throw new Error('Network response was not ok');
+                        }
+                        return response.json();
+                    })
+                    .then(data => {
+                            data.data.forEach(c => {
+                                if(c.set_name == card.Extension && c.image_uris.normal == decodeURIComponent(card.Card_Img)){
+                                    updateColID4(c.cardmarket_id,card)
+                                }
+                            });
+                    })
+                    .catch(error => {
+                        console.error('Error fetching card data:', error);
+                    });
+            }
+
+        function updateColID3(data, card){
+                    data.data.forEach(cp => {
+                        if(cp.set_name == card.Extension && cp.collector_number == card.Collector_ID){
+                            console.log(card.Name)
+                            updateColID4(cp.cardmarket_id,card)
+                        }
+                    });
+            }
+
+        async function updateColID5(colID, card){
+                try {
+                    const {data, error} = await supabase
+                    .from('Cards')
+                    .update({Collector_ID: parseInt(colID)})
+                    .eq('id', card.id)
+                } catch (error) {
+                    console.error('Error updatin card amount')
+                }
+            }
+
+        async function updateColID4(mkmID, card){
+                try {
+                    const {data, error} = await supabase
+                    .from('Cards')
+                    .update({MKM_ID: parseInt(mkmID)})
+                    .eq('id', card.id)
+                } catch (error) {
+                    console.error('Error updatin card amount')
+                }
+                
+            }
+        </script>
+</body>
+
+</html>

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="main.css" />
+    <title>Hugo QUITTON - Website</title>
+    <link rel="icon" type="image/jpg" href="img/icon.png">
+    <link href="https://fonts.googleapis.com/css?family=Roboto+Mono&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css?family=Merriweather&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css?family=Libre+Baskerville&display=swap" rel="stylesheet">
+  </head>
+  <body>
+  <div class="navbar">
+    <a href="#bg2">Home</a>
+    <a href="#whoiam">Who I am</a>
+    <a href="#gamejams">Game Jams</a>
+  </div>
+
+  <header>
+      <div>
+          <p>Hugo QUITTON</p>
+      </div>
+      <section>
+          <article id="bg2">
+
+          </article>
+      </section>
+  </header>
+  <nav>
+
+  </nav>
+  <section class="whoiam" id="whoiam">
+    <h1>My name is Hugo.</h1>
+    <div>
+      <article>
+          <p class="whoiamTitle">My Github</p>
+          <a href="https://github.com/manfredhq" target="blank"><img src="icon/github.svg" alt=""></a>
+      </article>
+      <article>
+          <p class="whoiamTitle">My CV/Resume</p>
+          <a href="ResumeQH.pdf" target="blank"><img src="icon/pdf.png" alt=""></a>
+      </article>
+      <article>
+        <p>
+          > I'm a French developer living in Lyon.<br>
+          I have a degree in computer science and now I am specializing myself in Game Programming.<br>
+          I've shipped one app on mobile made with Unity when I was working as an intern for Graaly.<br>
+          I can speak multiple languages: French (which is my mother tongue), English (level of C1), Japanese (about JLPT N5 but still learning it) and a little bit of Spanish.<br>
+          I participated in multiple Game Jams, that you can see down below.<span id="clicli">_</span>
+        </p>
+      </article>
+      <article>
+          <p class="whoiamTitle">My Email</p>
+          <a href="mailto:hugo.quitton@gmail.com"><img src="icon/gmail.svg" alt=""></a>
+      </article>
+    </div>
+  </section>
+
+  <section class="projects" id="projects">
+    <h1>Projects</h1>
+    <div>
+    <article>
+        <p class="gamejamsTitle"> Legends</p>
+        <a href="https://www.youtube.com/watch?v=4o6lFG6rjnE" target="blank"><img src="img/LegendImg.PNG" alt=""></a>
+      </article>
+      <article>
+        <p class="gamejamsTitle"> Type Hero</p>
+        <a href="https://manfredhq.itch.io/proto-type-hero" target="blank"><img src="img/TypeHero.png" alt=""></a>
+      </article>
+      <article>
+      <p class="gamejamsTitle">Toxic World</p>
+        <a href="https://manfredhq.itch.io/toxic-world" target="blank"><img src="img/ToxicWorld.PNG" alt=""></a>
+      </article>
+      <article>
+      <p class="gamejamsTitle">Magic the Gathering: card collection and deck website</p>
+        <a href="https://hugoquitton.fr/CardList/" target="blank"><img src="img/MTGBG.jpg" alt=""></a>
+      </article>
+    </div>
+  </section>
+
+  <section class="gamejams" id="gamejams">
+    <h1>Game Jams</h1>
+    <div>
+      <article>
+        <p class="gamejamsTitle"> Scientific game Jam 2020: Breaking Bot</p>
+        <a href="https://mrgove10.itch.io/breaking-bots" target="blank"><img src="img/breakingbot.jpg" alt=""></a>
+      </article>
+      <article>
+        <p class="gamejamsTitle"> Global game jam 2020: Apocalypse not now</p>
+        <a href="https://manfredhq.itch.io/apocalypsenotnow" target="blank"><img src="img/ApoNotNowBlack.png" alt=""></a>
+      </article>
+      <article>
+        <p class="gamejamsTitle">Scientific game Jam 2021: The legend of nanuq the king bear and sanni (won prize)</p>
+        <a href="https://manfredhq.itch.io/the-legend-of-nanuq-the-king-bear-and-sanni" target="blank"><img src="img/nanuq.png" alt=""></a>
+      </article>
+    </div>
+  </section>
+
+
+    <script src="script/main.js"></script>
+  <footer>
+    <p>Hugo Quitton - &copy; <span id="year"></span> All right reserved.</p>
+  </footer>
+  <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
+</body>
+</html>

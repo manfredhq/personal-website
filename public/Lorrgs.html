@@ -1,0 +1,251 @@
+<!DOCTYPE HTML>
+<html>
+<head>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-9ndCyUaIbzAi2FUVXJi0CjmCapSmO7SnpJef0486qhLnuZ2cdeRhO02iuK6FUUVM" crossorigin="anonymous">
+<title>Logs upgraded</title>
+</head>
+<body>
+<div id="HeadButtons">
+    <input id="Blood class" class="btn btn-secondary" type="button" value="Blood" onclick="ChangeClass(1,1); SetSelected('Blood class');" />
+    <input id="DK_Frost class" class="btn btn-secondary" type="button" value="DK Frost" onclick="ChangeClass(1,2); SetSelected('DK_Frost class');" />
+    <input id="Unholy class" class="btn btn-secondary" type="button" value="Unholy" onclick="ChangeClass(1,3); SetSelected('Unholy class');" />
+    <input id="Balance class" class="btn btn-secondary" type="button" value="Balance" onclick="ChangeClass(2,1); SetSelected('Balance class');" />
+    <input id="Feral class" class="btn btn-secondary" type="button" value="Feral" onclick="ChangeClass(2,2); SetSelected('Feral class');" />
+    <input id="Guardian class" class="btn btn-secondary" type="button" value="Guardian" onclick="ChangeClass(2,3); SetSelected('Guardian class');" />
+    <input id="D_Resto class" class="btn btn-secondary" type="button" value="D_Resto" onclick="ChangeClass(2,4); SetSelected('D_Resto class');" />
+    <input id="BM class" class="btn btn-secondary" type="button" value="BM" onclick="ChangeClass(3,1); SetSelected('BM class');" />
+    <input id="MM class" class="btn btn-secondary" type="button" value="MM" onclick="ChangeClass(3,2); SetSelected('MM class');" />
+    <input id="Survie class" class="btn btn-secondary" type="button" value="Survie" onclick="ChangeClass(3,3); SetSelected('Survie class');" />
+    <input id="Affli class" class="btn btn-secondary" type="button" value="Affli" onclick="ChangeClass(10,1); SetSelected('Affli class');" />
+    <input id="Demono class" class="btn btn-secondary" type="button" value="Demono" onclick="ChangeClass(10,2); SetSelected('Demono class');" />
+    <input id="Destro class" class="btn btn-secondary" type="button" value="Destro" onclick="ChangeClass(10,3); SetSelected('Destro class');" />
+</div>
+<div id="UtilButtons">
+    <input id="UtilButton" class="btn btn-primary" type="button" value="NO PI" onclick="ChangeUtils();" />
+</div>
+<div id="BossButton">
+    <input id="Elder boss" class="btn btn-secondary" type="button" value="Elder" onclick="ChangeBoss(2680); SetSelected('Elder boss');" />
+    <input id="Zskarn boss" class="btn btn-secondary" type="button" value="Zskarn" onclick="ChangeBoss(2689); SetSelected('Zskarn boss');" />
+    <input id="Magmo boss" class="btn btn-secondary" type="button" value="Magmo" onclick="ChangeBoss(2683); SetSelected('Magmo boss');" />
+    <input id="Neltharion boss" class="btn btn-secondary" type="button" value="Neltharion" onclick="ChangeBoss(2684); SetSelected('Neltharion boss');" />
+    <input id="Sarka boss" class="btn btn-secondary" type="button" value="Sarka" onclick="ChangeBoss(2685); SetSelected('Sarka boss');" />
+</div>
+<div id="Average">Average: 0K DPS</div>
+
+<div id="main">
+LOADING
+
+</div>
+</body>
+
+
+<script>
+    //Skarn = 2689
+    //Elder = 2680
+    //Magmo = 2683
+    //Neltharion = 2684
+    //Sarka = 2685
+var classe = 3;
+var spec = 2;
+var bossID = 2689;
+var externalBuffs = 2;
+
+var currentClass = "";
+var currentBoss = "";
+
+    function $_GET(param) {
+        var vars = {};
+        window.location.href.replace( location.hash, '' ).replace( 
+            /[?&]+([^=&]+)=?([^&]*)?/gi, // regexp
+            function( m, key, value ) { // callback
+                vars[key] = value !== undefined ? value : '';
+            }
+        );
+
+        if ( param ) {
+            return vars[param] ? vars[param] : null;	
+        }
+        return vars;
+    }
+
+    function SetGETParam(param,value){
+        var queryParams = new URLSearchParams(window.location.search);
+        // new value of "id" is set to "101"
+        queryParams.set(param, value);
+        history.replaceState(null, null, "?"+queryParams.toString());
+    }
+
+    function ClassConvert(className){
+        switch (className){
+            case "DK":
+            case "Death_Knight":
+                return 1;
+                break;
+            case "DH":
+            case "Demon_Hunter":
+                return 12;
+                break;
+            case "Hunter":
+                return 3;
+                break;
+            case "Evoker":
+                return 13;
+                break;
+            case "Warrior":
+                return 11;
+                break;
+            case "Monk":
+                return 5;
+                break;
+            case "Mage":
+                return 4;
+                break;
+            case "Priest":
+                return 7;
+                break;
+            case "Paladin":
+                return 6;
+                break;
+            case "Druid":
+                return 2;
+                break;
+            case "Rogue":
+                return 8;
+                break;
+            case "Shaman":
+                return 9;
+                break;
+            case "Warlock":
+                return 10;
+                break;
+        }
+    }
+
+    function BossConvert(bossName){
+        switch (bossName){
+            case "Kazzara":
+                return 2688;
+                break;
+            case "Amalgamation":
+                return 2687;
+                break;
+            case "Experiments":
+                return 2693;
+                break;
+            case "Zaqali":
+                return 2682;
+                break;
+            case "Rashok":
+                return 2680;
+                break;
+            case "Zskarn":
+                return 2689;
+                break;
+            case "Magmorax":
+                return 2683;
+                break;
+            case "Neltharion":
+                return 2684;
+                break;
+            case "Sarkareth":
+                return 2685;
+                break;
+        }
+    }
+
+    function isNumeric(str) {
+  if (typeof str != "string") return false // we only process strings!  
+  return !isNaN(str) && // use type coercion to parse the _entirety_ of the string (`parseFloat` alone does not do this)...
+         !isNaN(parseFloat(str)) // ...and ensure strings of whitespace fail
+}
+
+    function SetGetParam(){
+        if($_GET('class') != null){
+            if(isNumeric($_GET('class'))){
+                classe = $_GET('class');
+            }
+            else if(!isNumeric($_GET('class'))){
+                classe = ClassConvert($_GET('class'));
+            }
+        }
+        if($_GET('boss') != null){
+            if(isNumeric($_GET('boss'))){
+                bossID = $_GET('boss');
+            }
+            else if(!isNumeric($_GET('boss'))){
+                bossID = BossConvert($_GET('boss'));
+            }
+        }
+        if($_GET('externals') != null){
+            externalBuffs = $_GET('externals');
+        }
+        if($_GET('spec') != null){
+            if(isNumeric($_GET('spec'))){
+                spec = $_GET('spec');
+            }
+        }
+    }
+
+    async function SearchLogs() {
+      const response = await fetch(`https://www.warcraftlogs.com/v1/rankings/encounter/${bossID}?api_key=9e949493068e2af777245404f04ed6cc&difficulty=5&externalBuffs=${externalBuffs}&class=${classe}&spec=${spec}`);
+      const jsonData = await response.json();
+      var i = 1;
+      var totalDPS = 0;
+      document.getElementById("main").innerHTML = "";
+      jsonData["rankings"].forEach(player => 
+      {
+        var reportUrl = `https://www.warcraftlogs.com/reports/${player.reportID}#fight=${player.fightID}&type=damage-done`;
+        totalDPS += player.total;
+        document.getElementById("main").innerHTML += `${i} <a href=${reportUrl}>${player.name}</a> ${String(player.total/1000).split('.')[0]}K <br>`; 
+        i++;
+      });
+      document.getElementById("Average").innerHTML = "Average: " +String((totalDPS/(i-1))/1000).split('.')[0]+"K DPS";
+    }
+
+    function ChangeClass(classeID, specID){
+        classe = classeID;
+        spec = specID;
+        SetGETParam("class",classeID);
+        SetGETParam("spec",specID);
+        SearchLogs();
+    }
+
+    function ChangeUtils(){
+        if(externalBuffs == 2){ externalBuffs = 0; document.getElementById("UtilButton").value = "IGNORE PI";}
+        else if(externalBuffs == 0){ externalBuffs = 1; document.getElementById("UtilButton").value = "ONLY PI";}
+        else if(externalBuffs == 1){ externalBuffs = 2; document.getElementById("UtilButton").value = "NO PI";}
+        SearchLogs();
+    }
+
+    function ChangeBoss(BID){
+        bossID = BID;
+        SetGETParam("boss",BID);
+        SearchLogs();
+    }
+    
+    function SetSelected(id){
+        if(String(id).includes("class")){
+            if(currentClass != ""){
+                document.getElementById(currentClass).classList.add("btn-secondary");
+                document.getElementById(currentClass).classList.remove("btn-primary");
+            }
+            currentClass = id;
+        }
+        else if (String(id).includes("boss")){
+            if(currentBoss != ""){
+                document.getElementById(currentBoss).classList.add("btn-secondary");
+                document.getElementById(currentBoss).classList.remove("btn-primary");
+            }
+            currentBoss = id;
+        }
+        
+
+        
+        document.getElementById(id).classList.add("btn-primary");
+        document.getElementById(id).classList.remove("btn-secondary");
+    }
+    SetGetParam();
+    SearchLogs();
+    
+    </script>
+</html>
